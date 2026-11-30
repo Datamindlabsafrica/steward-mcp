@@ -51,8 +51,14 @@ def render_anchor(engine: StewardEngine) -> str:
         lines.append("_No binding decisions recorded yet._")
     else:
         for dec in decisions[-15:]:
-            tags = f" `[{', '.join(dec['tags'])}]`" if dec.get("tags") else ""
-            lines.append(f"- **{dec['id']}** (`{dec.get('cycle', '')}`){tags}: **{dec['title']}** — {dec['rationale']}")
+            if not isinstance(dec, dict):
+                continue
+            dec_id = dec.get("id") or dec.get("key", "?")
+            dec_title = dec.get("title", "")
+            dec_rationale = dec.get("rationale", "")
+            raw_tags = dec.get("tags")
+            tags = f" `[{', '.join(str(t) for t in raw_tags)}]`" if isinstance(raw_tags, list) and raw_tags else ""
+            lines.append(f"- **{dec_id}** (`{dec.get('cycle', '')}`){tags}: **{dec_title}** — {dec_rationale}")
 
     lines.append("")
     lines.append(f"## 3. Open Debt & Constraints (§7 — {len(open_debt)} open)")
@@ -60,8 +66,11 @@ def render_anchor(engine: StewardEngine) -> str:
         lines.append("_No open debt._")
     else:
         for debt in open_debt:
-            blocker = f" *(Blocker: {debt['blocker']})*" if debt.get("blocker") else ""
-            lines.append(f"- **`{debt['id']}`**: {debt['description']}{blocker}")
+            if not isinstance(debt, dict):
+                continue
+            debt_id = debt.get("id") or debt.get("key", "?")
+            blocker = f" *(Blocker: {debt.get('blocker')})*" if debt.get("blocker") else ""
+            lines.append(f"- **`{debt_id}`**: {debt.get('description', '')}{blocker}")
 
     lines.append("")
     lines.append(f"## 4. Verified Components (§2 — {len(mechanisms)} canonical)")
@@ -69,10 +78,13 @@ def render_anchor(engine: StewardEngine) -> str:
         lines.append("_No gate-verified components promoted yet._")
     else:
         for m in mechanisms:
+            if not isinstance(m, dict):
+                continue
+            m_id = m.get("id") or m.get("key", "?")
             pin = "pinned" if m.get("artifact_pinned") else "unpinned"
             lines.append(
-                f"- **{m['id']} — {m['name']}** (`{m.get('promotion_basis')}`, `{pin}`, "
-                f"`sha256:{str(m.get('source_hash', ''))[:12]}`): {m['description']}"
+                f"- **{m_id} — {m.get('name', '?')}** (`{m.get('promotion_basis', '')}`, `{pin}`, "
+                f"`sha256:{str(m.get('source_hash', ''))[:12]}`): {m.get('description', '')}"
             )
 
     lines.append("")
@@ -81,7 +93,10 @@ def render_anchor(engine: StewardEngine) -> str:
         lines.append("_No unvalidated proposals._")
     else:
         for p in open_proposals[-10:]:
-            lines.append(f"- `{p['id']}` **{p['name']}**: {p['description']} *(unverified draft)*")
+            if not isinstance(p, dict):
+                continue
+            p_id = p.get("id") or p.get("key", "?")
+            lines.append(f"- `{p_id}` **{p.get('name', '?')}**: {p.get('description', '')} *(unverified draft)*")
 
     lines.append("")
     return "\n".join(lines)

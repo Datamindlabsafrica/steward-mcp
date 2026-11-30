@@ -112,6 +112,28 @@ class TestStewardEngine(unittest.TestCase):
         ver = self.engine.verify()
         self.assertTrue(ver["ok"], f"Audit chain broken under concurrency: {ver['errors']}")
 
+    def test_readers_tolerate_malformed_neighbour_entries(self) -> None:
+        self.engine.record_decision(title="Normal Decision", rationale="Standard entry shape.")
+        # Simulate a legacy or foreign key/value entry inside §8, §7, §2 lacking 'id'/'title'
+        raw = json.loads(self.engine.state_path.read_text(encoding="utf-8"))
+        raw["registers"]["§8"]["entries"].append({"key": "legacy_substrate_obj", "value": {"a": 1}})
+        raw["registers"]["§7"]["entries"].append({"status": "OPEN", "key": "legacy_debt_obj"})
+        raw["registers"]["§2"]["entries"].append({"key": "legacy_mech_obj"})
+        self.engine.state_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
+
+        st = self.engine.status()
+        self.assertEqual(st["counts"]["decisions"], 2)
+        self.assertEqual(st["recent_decisions"][-1]["id"], "legacy_substrate_obj")
+        self.assertIn("legacy_debt_obj", st["open_debt_ids"])
+
+        q = self.engine.query(section="decisions", mode="recent", limit=5)
+        self.assertEqual(q["total"], 2)
+
+        restored = restore_anchor(self.engine)
+        self.assertIn("legacy_substrate_obj", restored["markdown"])
+        self.assertIn("legacy_debt_obj", restored["markdown"])
+        self.assertIn("legacy_mech_obj", restored["markdown"])
+
 
 if __name__ == "__main__":
     unittest.main()

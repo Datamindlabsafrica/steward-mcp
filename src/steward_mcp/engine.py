@@ -304,12 +304,19 @@ class StewardEngine:
             state = self._load_state_locked()
             regs = state["registers"]
             counts = {sec: len(regs[sec]["entries"]) for sec in REGISTER_TITLES}
-            open_debt = [d for d in regs["§7"]["entries"] if d.get("status") == "OPEN"]
-            open_proposals = [p for p in state.get("proposals", []) if p.get("status") == "OPEN"]
+            open_debt = [d for d in regs["§7"]["entries"] if isinstance(d, dict) and d.get("status") == "OPEN"]
+            open_proposals = [p for p in state.get("proposals", []) if isinstance(p, dict) and p.get("status") == "OPEN"]
             focus = regs["§3"]["entries"][-1] if regs["§3"]["entries"] else {}
+            if not isinstance(focus, dict):
+                focus = {}
             recent_decisions = [
-                {"id": e["id"], "title": e["title"], "cycle": e.get("cycle", "")}
+                {
+                    "id": e.get("id") or e.get("key", "?"),
+                    "title": e.get("title", ""),
+                    "cycle": e.get("cycle", ""),
+                }
                 for e in regs["§8"]["entries"][-3:]
+                if isinstance(e, dict)
             ]
             audit_len = len(state.get("audit_log", []))
             return {
@@ -332,7 +339,7 @@ class StewardEngine:
                 },
                 "register_counts": counts,
                 "recent_decisions": recent_decisions,
-                "open_debt_ids": [d["id"] for d in open_debt[:10]],
+                "open_debt_ids": [d.get("id") or d.get("key", "?") for d in open_debt[:10]],
             }
 
     def query(
