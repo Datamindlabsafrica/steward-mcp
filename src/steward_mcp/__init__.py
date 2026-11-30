@@ -4,7 +4,7 @@ from .engine import GateRequired, IntegrityError, LedgerWriteError, StewardEngin
 from .gate import CapabilityGate, GateRefused
 from .handoff import render_anchor
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "__version__",
