@@ -1,0 +1,13 @@
+---
+description: Use Steward MCP to keep project decisions, debt, and verified components durable across sessions and model swaps.
+alwaysApply: true
+---
+
+# Steward MCP Rules (Cursor)
+
+- Start sessions (or recover after long chats) by calling `steward_restore` or `steward_status`.
+- Never read `.steward/*/active_state.json` in full; query slices with `steward_query`.
+- Record settled architectural choices via `steward_decide`.
+- Track shortcuts, bugs, and constraints via `steward_debt_open` and close them with proof via `steward_debt_resolve`.
+- Put unverified drafts in `steward_propose`. Only promote via `steward_adjudicate` + `steward_promote` once verified.
+- Call `steward_freeze` before handoff or switching models.
