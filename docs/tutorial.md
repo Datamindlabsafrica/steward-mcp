@@ -172,6 +172,17 @@ python examples/tutorial/mcp_call.py query '{"section":"§8","limit":5}'
 python examples/tutorial/mcp_call.py verify
 ```
 
+If your shell mangles the quoting, pass the JSON in a file or on stdin instead, which is
+identical to the above and safe in any shell:
+
+```bash
+printf '{"title":"Price per document","rationale":"Short reason."}' > args.json
+python examples/tutorial/mcp_call.py decide @args.json
+echo '{"section":"§8","limit":5}' | python examples/tutorial/mcp_call.py query -
+```
+
+Bad arguments print a usage line and exit 2 rather than raising a traceback.
+
 Available tools: `steward_status`, `steward_query`, `steward_decide`, `steward_debt_open`,
 `steward_debt_resolve`, `steward_focus`, `steward_propose`, `steward_adjudicate`,
 `steward_promote`, `steward_freeze`, `steward_restore`, `steward_verify`.

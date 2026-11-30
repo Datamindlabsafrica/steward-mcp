@@ -62,9 +62,43 @@ class Client:
             self.p.kill()
 
 
+USAGE = """usage:
+  mcp_call.py status
+  mcp_call.py <tool> '<json object>'
+  mcp_call.py <tool> @args.json        # read the JSON from a file (shell-quoting safe)
+  echo '<json object>' | mcp_call.py <tool> -
+
+tools: status query decide debt_open debt_resolve focus propose adjudicate
+       promote freeze restore verify
+"""
+
+
+def parse_args(raw: str) -> dict:
+    """Parse the JSON argument. Accepts inline JSON, '@file.json', or '-' for stdin."""
+    raw = (raw or "").strip()
+    if raw == "-":
+        raw = sys.stdin.read().strip()
+    elif raw.startswith("@"):
+        with open(raw[1:], encoding="utf-8") as fh:
+            raw = fh.read().strip()
+    if not raw:
+        raise ValueError("empty arguments: pass '{}' or a JSON object")
+    args = json.loads(raw)
+    if not isinstance(args, dict):
+        raise ValueError(f"arguments must be a JSON object, got {type(args).__name__}")
+    return args
+
+
 if __name__ == "__main__":
     tool = sys.argv[1] if len(sys.argv) > 1 else "status"
-    args = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
+    try:
+        args = parse_args(sys.argv[2]) if len(sys.argv) > 2 else {}
+    except FileNotFoundError as exc:
+        print(f"mcp_call: cannot read {exc.filename}", file=sys.stderr)
+        sys.exit(2)
+    except ValueError as exc:  # includes json.JSONDecodeError
+        print(f"mcp_call: {exc}\n\n{USAGE}", file=sys.stderr)
+        sys.exit(2)
     c = Client()
     try:
         print(json.dumps(c.call("steward_" + tool, args), indent=2, ensure_ascii=False))
