@@ -16,7 +16,7 @@ Every AI coding session hits the same three walls:
 **Reasoning is rented. State is the only thing you own.**  
 Steward keeps your project's **Decisions**, **Open Debt**, **Verified Components**, and **Current Focus** in a local, hash-chained ledger (`./.steward/`)—and puts a **fail-closed gate** in front of marking anything "verified."
 
-- **Zero external dependencies** (pure Python 3.10+ standard library)
+- **Zero external dependencies** (pure Python 3.9+ standard library)
 - **100% local & offline** (no cloud account, no API keys, no telemetry)
 - **Works across every ADE** over standard MCP `stdio`
 

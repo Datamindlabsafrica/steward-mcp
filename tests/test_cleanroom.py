@@ -34,7 +34,12 @@ FORBIDDEN_PATTERNS = [
 class TestCleanRoom(unittest.TestCase):
     def test_zero_local_paths_or_secrets_in_tree(self) -> None:
         violations: list[str] = []
-        skip_dirs = {".git", "__pycache__", ".pytest_cache", "build", "dist", ".steward"}
+        skip_dirs = {
+            ".git", "__pycache__", ".pytest_cache", "build", "dist", ".steward",
+            # virtualenvs are not project source, and their dist-info contains
+            # absolute machine paths that would otherwise fail this guard
+            ".venv", "venv", ".tox", ".mypy_cache", ".ruff_cache",
+        }
         for path in PACKAGE_ROOT.rglob("*"):
             if not path.is_file():
                 continue
