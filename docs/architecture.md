@@ -2,6 +2,8 @@
 
 Steward looks simple at the MCP boundary (12 plain-English tools) and stays formal underneath so the ledger matches the research specification in [`docs/thesis-chapter.md`](thesis-chapter.md).
 
+The registers are a small **ontology** of project truth. Nothing can be recorded as a bare note: every entry is typed (decision, debt, mechanism, focus, risk) with an id, a reason and a time. The chain adds the one thing an ontology cannot carry: order. **Ontology without order is a dictionary; order without ontology is noise.**
+
 ## 1. How the 4 Developer Primitives Map to `§1–§10`
 
 | Developer Primitive | Registers | Role |

@@ -105,6 +105,8 @@ question: state folding. A state engine does not replace retrieval; it decides
 what has *earned* the right to be in front of the model as truth. Retrieval answers
 "what did we say?" Folding answers "what is currently binding?", and only the second one is allowed to constrain the agent's behaviour.
 
+The registers are best read as an **ontology** of project truth, with one addition that ontologies do not have: order. An ontology says what kinds of thing may exist (a decision, a debt, a mechanism, a risk). The ledger says which of them are the case here, and in what sequence they became so. Ontology without order is a dictionary; order without ontology is noise. Neither one alone is a record.
+
 ## The gate, and what the hash chain is not
 
 An audit chain is a deterrent, not a defence. We said it first, so nobody has to say
